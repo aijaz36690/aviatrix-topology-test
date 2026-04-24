@@ -1,0 +1,18 @@
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated data files
+data/network.json
+
+# Mac system files
+.DS_Store
+
+# Environment files (never commit passwords/API keys)
+.env
+*.env
+
+# Virtual environments
+venv/
+.venv/

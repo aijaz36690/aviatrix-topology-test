@@ -1,0 +1,40 @@
+{
+  "nodes": [
+    {
+      "id": "gw-transit-1",
+      "label": "Transit Gateway US",
+      "type": "Transit",
+      "region": "us-east-1",
+      "cloud": "AWS",
+      "title": "Transit\nRegion: us-east-1\nCloud: AWS"
+    },
+    {
+      "id": "gw-spoke-1",
+      "label": "Spoke Gateway East",
+      "type": "Spoke",
+      "region": "us-east-2",
+      "cloud": "AWS",
+      "title": "Spoke\nRegion: us-east-2\nCloud: AWS"
+    },
+    {
+      "id": "gw-spoke-2",
+      "label": "Spoke Gateway Azure",
+      "type": "Spoke",
+      "region": "eu-west-1",
+      "cloud": "AWS",
+      "title": "Spoke\nRegion: eu-west-1\nCloud: AWS"
+    }
+  ],
+  "edges": [
+    {
+      "from": "gw-transit-1",
+      "to": "gw-spoke-1",
+      "label": "transit"
+    },
+    {
+      "from": "gw-transit-1",
+      "to": "gw-spoke-2",
+      "label": "peering"
+    }
+  ]
+}

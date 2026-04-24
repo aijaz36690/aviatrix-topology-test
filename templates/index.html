@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviatrix Topology Builder</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Aviatrix Network Topology Builder</h1>
+        <p>Add gateways and connections to build your network map.</p>
+
+        <div class="panels">
+            <div class="panel">
+                <h2>Add Gateway</h2>
+                <div class="form-group">
+                    <label>Gateway ID (unique)</label>
+                    <input type="text" id="node-id" placeholder="e.g. gw-transit-1">
+                </div>
+                <div class="form-group">
+                    <label>Gateway Name</label>
+                    <input type="text" id="node-name" placeholder="e.g. Transit Gateway US">
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="node-type">
+                        <option value="Transit">Transit Gateway</option>
+                        <option value="Spoke">Spoke Gateway</option>
+                        <option value="Edge">Edge Gateway</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Cloud Provider</label>
+                    <select id="node-cloud">
+                        <option value="AWS">AWS</option>
+                        <option value="Azure">Azure</option>
+                        <option value="GCP">GCP</option>
+                        <option value="OCI">OCI</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Region</label>
+                    <input type="text" id="node-region" placeholder="e.g. us-east-1">
+                </div>
+                <button onclick="addGateway()">Add Gateway</button>
+            </div>
+
+            <div class="panel">
+                <h2>Add Connection</h2>
+                <div class="form-group">
+                    <label>From Gateway ID</label>
+                    <input type="text" id="edge-from" placeholder="e.g. gw-transit-1">
+                </div>
+                <div class="form-group">
+                    <label>To Gateway ID</label>
+                    <input type="text" id="edge-to" placeholder="e.g. gw-spoke-1">
+                </div>
+                <div class="form-group">
+                    <label>Connection Type</label>
+                    <select id="edge-type">
+                        <option value="peering">Peering</option>
+                        <option value="transit">Transit</option>
+                        <option value="vpn">VPN</option>
+                    </select>
+                </div>
+                <button onclick="addConnection()">Add Connection</button>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="/topology" class="btn">View Topology Map</a>
+            <button class="btn secondary" onclick="resetNetwork()">Reset Network</button>
+        </div>
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        function showMessage(text, success) {
+            const msg = document.getElementById("message");
+            msg.textContent = text;
+            msg.style.color = success ? "green" : "red";
+            setTimeout(() => msg.textContent = "", 3000);
+        }
+
+        function addGateway() {
+            const data = {
+                id: document.getElementById("node-id").value,
+                name: document.getElementById("node-name").value,
+                type: document.getElementById("node-type").value,
+                cloud: document.getElementById("node-cloud").value,
+                region: document.getElementById("node-region").value
+            };
+            if (!data.id || !data.name || !data.region) {
+                showMessage("Please fill in all fields", false);
+                return;
+            }
+            fetch("/api/add_node", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(r => showMessage(r.success ? "Gateway added!" : "Error", r.success));
+        }
+
+        function addConnection() {
+            const data = {
+                from_node: document.getElementById("edge-from").value,
+                to_node: document.getElementById("edge-to").value,
+                connection_type: document.getElementById("edge-type").value
+            };
+            if (!data.from_node || !data.to_node) {
+                showMessage("Please fill in both gateway IDs", false);
+                return;
+            }
+            fetch("/api/add_edge", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(r => showMessage(r.success ? "Connection added!" : "Error", r.success));
+        }
+
+        function resetNetwork() {
+            if (confirm("Are you sure? This will clear all gateways and connections.")) {
+                fetch("/api/reset", {method: "POST"})
+                .then(r => r.json())
+                .then(r => showMessage(r.success ? "Network reset!" : "Error", r.success));
+            }
+        }
+    </script>
+</body>
+</html>
